@@ -15,14 +15,15 @@ namespace Sportify.Domain.Entities
         public string State { get; set; }
         public string Street { get; set; }
         public Guid SubscriptionId { get; set; }
+        public Subscription Subscription { get; set; }
+
         public string SubscriptionStatus { get; set; }
         public Guid AdminUserId { get; set; }
         public bool IsActive { get; set; } = true;
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow'
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public ICollection<ApplicationUser> Users { get; set; }
         public ICollection<Facility> Facilities { get; set; }
-        public ICollection<Subscription> Subscriptions { get; set; }
 
 
     }
