@@ -1,11 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Sportify.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Sportify.Infrastructure.Data.Context
 {
@@ -26,6 +21,11 @@ namespace Sportify.Infrastructure.Data.Context
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            /**************************************************************
+               Important for Identity — if the base method is not called, 
+               the default Identity configurations will not be applied 
+            ***************************************************************/
+            base.OnModelCreating(builder);   
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }
     }
