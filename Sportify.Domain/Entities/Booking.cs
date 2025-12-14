@@ -20,6 +20,7 @@ namespace Sportify.Domain.Entities
         public DateTime BookingDate { get; set; }
         public decimal TotalAmount { get; set; }
         public string status {  get; set; }
+        public string TenantId { get; set; }
 
         public ICollection<Payment> Payments { get; set; } 
         

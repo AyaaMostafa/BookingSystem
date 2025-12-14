@@ -26,6 +26,7 @@ namespace Sportify.Infrastructure.Data.Context
                the default Identity configurations will not be applied 
             ***************************************************************/
             base.OnModelCreating(builder);   
+
             builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }
     }

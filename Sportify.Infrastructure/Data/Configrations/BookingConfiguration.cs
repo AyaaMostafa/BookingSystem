@@ -39,6 +39,8 @@ namespace Sportify.Infrastructure.Data.Configrations
                    .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(b => new { b.FacilityId, b.TimeSlotId, b.BookingDate });
+
+            
         }
    
     }
