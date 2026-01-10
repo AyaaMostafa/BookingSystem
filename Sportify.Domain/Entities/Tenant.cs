@@ -23,7 +23,7 @@ namespace Sportify.Domain.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public ICollection<ApplicationUser> Users { get; set; }
-        public ICollection<Facility> Facilities { get; set; }
+        public ICollection<Facility> Facilities { get; set; }   
 
 
     }

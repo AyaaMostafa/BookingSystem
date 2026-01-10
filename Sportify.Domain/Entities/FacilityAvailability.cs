@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace Sportify.Domain.Entities
 {
-    public class FacilityAvailabillity
+    public class FacilityAvailability
     {
-        public Guid FacilityAvailabillityId { get; set; }
+        public Guid FacilityAvailabilityId { get; set; } 
         public DayOfWeek DayOfWeek { get; set; }
         public TimeOnly OpenTime { get; set; }
         public TimeOnly CloseTime { get; set; }

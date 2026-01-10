@@ -1,4 +1,11 @@
 
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Sportify.Application;
+using Sportify.Domain.Entities;
+using Sportify.Infrastructure;
+using Sportify.Infrastructure.Data.Context;
+
 namespace Sportify.API
 {
     public class Program
@@ -10,6 +17,22 @@ namespace Sportify.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddApplicationServices();
+
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+
+
+            //to read HttpContextAccessor (tenant id in global query filters)
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddSwaggerGen();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
@@ -18,9 +41,11 @@ namespace Sportify.API
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
-
+            app.UseHttpsRedirection();
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

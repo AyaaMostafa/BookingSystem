@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Sportify.Infrastructure\Sportify.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\ApplicationUser\Validation\" />
+  </ItemGroup>
+
 </Project>

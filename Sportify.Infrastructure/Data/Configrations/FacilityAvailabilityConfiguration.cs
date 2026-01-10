@@ -5,11 +5,11 @@ using Sportify.Domain.Entities;
 
 namespace Sportify.Infrastructure.Data.Configrations
 {
-    public class FacilityAvailabilityConfiguration : IEntityTypeConfiguration<FacilityAvailabillity>
+    public class FacilityAvailabilityConfiguration : IEntityTypeConfiguration<FacilityAvailability>
     {
-        public void Configure(EntityTypeBuilder<FacilityAvailabillity> builder)
+        public void Configure(EntityTypeBuilder<FacilityAvailability> builder)
         {
-            builder.HasKey(a => a.FacilityAvailabillityId);
+            builder.HasKey(a => a.FacilityAvailabilityId);
 
             builder.Property(a => a.DayOfWeek)
                    .HasConversion<int>();

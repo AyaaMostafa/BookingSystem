@@ -20,7 +20,7 @@ namespace Sportify.Domain.Entities
         public Guid TenantId { get; set; }
         public Tenant Tenant { get; set; }
 
-        public ICollection<FacilityAvailabillity> Availabilities { get; set; }
+        public ICollection<FacilityAvailability> Availabilities { get; set; }
         public ICollection<FacilityTimeSlot>  FacilityTimeSlots { get; set; }
         public ICollection<Booking>   Bookings { get; set; }
 

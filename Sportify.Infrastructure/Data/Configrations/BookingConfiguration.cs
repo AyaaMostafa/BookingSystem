@@ -13,7 +13,7 @@ namespace Sportify.Infrastructure.Data.Configrations
             builder.Property(b => b.TotalAmount)
                    .HasColumnType("decimal(18,2)");
 
-            builder.Property(b => b.status)
+            builder.Property(b => b.Status)
                    .IsRequired()
                    .HasMaxLength(50)
                    .HasDefaultValue("Pending");
@@ -40,8 +40,7 @@ namespace Sportify.Infrastructure.Data.Configrations
 
             builder.HasIndex(b => new { b.FacilityId, b.TimeSlotId, b.BookingDate });
 
-            
+            builder.HasIndex(b => b.UserId);
         }
-   
     }
 }

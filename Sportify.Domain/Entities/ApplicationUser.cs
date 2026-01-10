@@ -7,12 +7,10 @@ using System.Threading.Tasks;
 
 namespace Sportify.Domain.Entities
 {
-    public class ApplicationUser : IdentityUser
+    public class ApplicationUser : IdentityUser<Guid>
     {
         public Guid TenantId { get; set; }
-
         public Tenant Tenant { get; set; }
-
-        public ICollection<Booking> Bookings { get; set; }
+        public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     }
 }
