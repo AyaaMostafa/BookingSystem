@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Sportify.Application.Bases;
 using Sportify.Application.Features.ApplicationUser.Models;
 
 namespace Sportify.API.Controllers
@@ -11,7 +12,7 @@ namespace Sportify.API.Controllers
     {
         private readonly IMediator _mediator;
 
-        public ApplicationUserController(IMediator mediator)
+        public ApplicationUserController(IMediator mediator) 
         {
             _mediator = mediator;
         }
@@ -20,8 +21,12 @@ namespace Sportify.API.Controllers
 
         public async Task<IActionResult> Register([FromBody] RegisterCommand command)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(Response<object>.BadRequest("Invalid input data"));
+
             var response = await _mediator.Send(command);
-            return Ok(response);
+
+            return StatusCode((int)response.StatusCode, response);
 
         }
     }

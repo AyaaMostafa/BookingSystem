@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Sportify.Application.Bases;
 using Sportify.Application.DTOs.ApplicationUser;
@@ -15,34 +16,32 @@ namespace Sportify.Application.Services
     internal class ApplicationUserService : IApplicationUserService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IMapper _mapper;
 
-        public ApplicationUserService(UserManager<ApplicationUser> userManager)
+        public ApplicationUserService(UserManager<ApplicationUser> userManager, IMapper mapper)
         {
             _userManager = userManager;
+            _mapper = mapper;
         }
 
         public async Task<Response<ApplicationUserDto>> Register(ApplicationUser applicationUser, string password)
         {
             var currentUser = await _userManager.FindByEmailAsync(applicationUser.Email);
-            if(currentUser != null)
+            if (currentUser != null)
                 return Response<ApplicationUserDto>.BadRequest("User with this email already exists.");
+
             try
             {
                 var result = await _userManager.CreateAsync(applicationUser, password);
-                if(result.Succeeded)
+                if (result.Succeeded)
                 {
-                    var userDto = new ApplicationUserDto
-                    {
-                        UserId = applicationUser.Id,
-                        UserName = applicationUser.UserName,
-                        Email = applicationUser.Email,
-                    };
-                    return Response<ApplicationUserDto>.Success(userDto, "User registered successfully.");
+                    var iserDto= _mapper.Map<ApplicationUserDto>(applicationUser);
+                    return Response<ApplicationUserDto>.Success(iserDto, "User registered successfully.");
                 }
                 else
                 {
                     var errors = string.Join("; ", result.Errors.Select(e => e.Description));
-                    return Response<ApplicationUserDto>.BadRequest(errors);
+                    return Response<ApplicationUserDto>.BadRequest($"User registration failed: {errors}");
                 }
             }
             catch (Exception)
