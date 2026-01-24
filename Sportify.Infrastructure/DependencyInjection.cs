@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sportify.Domain.Interface;
+using Sportify.Domain.ServiceModels;
 using Sportify.Infrastructure.Data.Context;
 using Sportify.Infrastructure.Repository;
 using System;
@@ -29,6 +30,8 @@ namespace Sportify.Infrastructure
                 }
                 ));
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.Configure<EmailSettings>(configuration.GetSection("emailSettings"));
+
             return services;
 
         }

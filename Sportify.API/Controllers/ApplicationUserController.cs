@@ -29,5 +29,12 @@ namespace Sportify.API.Controllers
             return StatusCode((int)response.StatusCode, response);
 
         }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailCommand command)
+        {
+            var response = await _mediator.Send(command);
+            return StatusCode((int)response.StatusCode, response);
+        }
     }
 }

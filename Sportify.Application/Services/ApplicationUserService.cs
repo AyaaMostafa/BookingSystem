@@ -1,10 +1,16 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Sportify.Application.Bases;
 using Sportify.Application.DTOs.ApplicationUser;
 using Sportify.Application.IService;
+using Sportify.Application.Mapping;
+using Sportify.Application.Shared.Services;
 using Sportify.Domain.Entities;
+using Sportify.Domain.ServiceModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,18 +22,42 @@ namespace Sportify.Application.Services
     internal class ApplicationUserService : IApplicationUserService
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IMapper _mapper;
+        private readonly IHttpContextAccessor _contextAccessor;
+        private readonly EmailService _emailService;
+        private readonly IUrlHelper _urlHelper;
 
-        public ApplicationUserService(UserManager<ApplicationUser> userManager, IMapper mapper)
+        public ApplicationUserService(UserManager<ApplicationUser> userManager, IHttpContextAccessor contextAccessor, EmailService emailService, IUrlHelper urlHelper)
         {
             _userManager = userManager;
-            _mapper = mapper;
+            _contextAccessor = contextAccessor;
+            _emailService = emailService;
+            _urlHelper = urlHelper;
         }
 
+        public async Task<Response<string>> ConfirmEmail(string userId, string code)
+        {
+            if (userId == null || code == null)
+                return await Task.FromResult(Response<string>.BadRequest("User ID and code are required."));
+            var user = await   _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return await Task.FromResult(Response<string>.BadRequest("User not found."));
+            var result = await _userManager.ConfirmEmailAsync(user, code);
+            if (result.Succeeded)
+                return await Task.FromResult(Response<string>.Success("Email confirmed successfully.", "Email confirmed successfully."));
+            else
+            {
+                var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+                return await Task.FromResult(Response<string>.BadRequest($"Email confirmation failed: {errors}"));
+            }
+
+
+
+        }
         public async Task<Response<ApplicationUserDto>> Register(ApplicationUser applicationUser, string password)
         {
             var currentUser = await _userManager.FindByEmailAsync(applicationUser.Email);
             if (currentUser != null)
+
                 return Response<ApplicationUserDto>.BadRequest("User with this email already exists.");
 
             try
@@ -35,7 +65,18 @@ namespace Sportify.Application.Services
                 var result = await _userManager.CreateAsync(applicationUser, password);
                 if (result.Succeeded)
                 {
-                    var iserDto= _mapper.Map<ApplicationUserDto>(applicationUser);
+                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(applicationUser);
+                    var request = _contextAccessor.HttpContext!.Request;
+                    var returnUrl = request.Scheme + "://" + request.Host + _urlHelper.Action("ConfirmEmail", "ApplicationUser", new { userId = applicationUser.Id, code = code });
+                    var message = $"To confirm your email, click this link: <a href='{returnUrl}'>Confirm Email</a>";
+
+                    await _emailService.SendEmail(new EmailModel
+                    {
+                        Email = applicationUser.Email,
+                        Subject = "Confirm your email",
+                        Message = message
+                    });
+                    var iserDto= ApplicationUserMapping.userDtoMapper(applicationUser);
                     return Response<ApplicationUserDto>.Success(iserDto, "User registered successfully.");
                 }
                 else
@@ -43,6 +84,7 @@ namespace Sportify.Application.Services
                     var errors = string.Join("; ", result.Errors.Select(e => e.Description));
                     return Response<ApplicationUserDto>.BadRequest($"User registration failed: {errors}");
                 }
+
             }
             catch (Exception)
             {

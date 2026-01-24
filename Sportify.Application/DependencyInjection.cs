@@ -1,6 +1,10 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Sportify.Application.IService;
 using Sportify.Application.Services;
+using Sportify.Application.Shared.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +24,18 @@ namespace Sportify.Application
 
 
             services.AddScoped<IApplicationUserService, ApplicationUserService>();
+
+            services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
+            services.AddTransient<IUrlHelper>(x =>
+            {
+                var actionContext = x.GetRequiredService<IActionContextAccessor>().ActionContext;
+                var factory = x.GetRequiredService<IUrlHelperFactory>();
+                return factory.GetUrlHelper(actionContext);
+            });
+
+
+            services.AddScoped<EmailService>();
+
             return services;
 
         }

@@ -12,5 +12,8 @@ namespace Sportify.Application.IService
     public interface IApplicationUserService
     {
         public Task<Response<ApplicationUserDto>> Register(ApplicationUser applicationUser, string password);
+        public Task<Response<string>> ConfirmEmail(string userId, string code);
+
+
     }
 }
