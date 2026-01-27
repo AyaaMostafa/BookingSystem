@@ -37,27 +37,35 @@ namespace Sportify.Application.Services
         public async Task<Response<string>> ConfirmEmail(string userId, string code)
         {
             if (userId == null || code == null)
-                return await Task.FromResult(Response<string>.BadRequest("User ID and code are required."));
-            var user = await   _userManager.FindByIdAsync(userId);
-            if (user == null)
-                return await Task.FromResult(Response<string>.BadRequest("User not found."));
-            var result = await _userManager.ConfirmEmailAsync(user, code);
-            if (result.Succeeded)
-                return await Task.FromResult(Response<string>.Success("Email confirmed successfully.", "Email confirmed successfully."));
-            else
+                return Response<string>.BadRequest("User ID and code are required.");
+
+            try
             {
-                var errors = string.Join("; ", result.Errors.Select(e => e.Description));
-                return await Task.FromResult(Response<string>.BadRequest($"Email confirmation failed: {errors}"));
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user == null)
+                    return Response<string>.BadRequest("User not found.");
+
+                var result = await _userManager.ConfirmEmailAsync(user, code);
+
+                if (result.Succeeded)
+                {
+                    return Response<string>.Success("Email confirmed successfully.", "Email confirmed successfully.");
+                }
+                else
+                {
+                    var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+                    return Response<string>.BadRequest($"Email confirmation failed: {errors}");
+                }
             }
-
-
-
+            catch (Exception ex)
+            {
+                return Response<string>.BadRequest($"An error occurred: {ex.Message}");
+            }
         }
         public async Task<Response<ApplicationUserDto>> Register(ApplicationUser applicationUser, string password)
         {
             var currentUser = await _userManager.FindByEmailAsync(applicationUser.Email);
             if (currentUser != null)
-
                 return Response<ApplicationUserDto>.BadRequest("User with this email already exists.");
 
             try
@@ -66,8 +74,12 @@ namespace Sportify.Application.Services
                 if (result.Succeeded)
                 {
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(applicationUser);
+
                     var request = _contextAccessor.HttpContext!.Request;
-                    var returnUrl = request.Scheme + "://" + request.Host + _urlHelper.Action("ConfirmEmail", "ApplicationUser", new { userId = applicationUser.Id, code = code });
+                    var returnUrl = request.Scheme + "://" + request.Host +
+                                   _urlHelper.Action("ConfirmEmail", "ApplicationUser",
+                                   new { userId = applicationUser.Id, code = code });
+
                     var message = $"To confirm your email, click this link: <a href='{returnUrl}'>Confirm Email</a>";
 
                     await _emailService.SendEmail(new EmailModel
@@ -76,23 +88,20 @@ namespace Sportify.Application.Services
                         Subject = "Confirm your email",
                         Message = message
                     });
-                    var iserDto= ApplicationUserMapping.userDtoMapper(applicationUser);
-                    return Response<ApplicationUserDto>.Success(iserDto, "User registered successfully.");
+
+                    var userDto = ApplicationUserMapping.userDtoMapper(applicationUser);
+                    return Response<ApplicationUserDto>.Success(userDto, "User registered successfully.");
                 }
                 else
                 {
                     var errors = string.Join("; ", result.Errors.Select(e => e.Description));
                     return Response<ApplicationUserDto>.BadRequest($"User registration failed: {errors}");
                 }
-
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-
-                return Response<ApplicationUserDto>.BadRequest("An error occurred while registering the user.");
+                return Response<ApplicationUserDto>.BadRequest($"An error occurred while registering the user: {ex.Message}");
             }
-
-
         }
     }
-}
+    }

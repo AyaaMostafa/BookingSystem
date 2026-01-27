@@ -12,29 +12,40 @@ namespace Sportify.API.Controllers
     {
         private readonly IMediator _mediator;
 
-        public ApplicationUserController(IMediator mediator) 
+        public ApplicationUserController(IMediator mediator)
         {
             _mediator = mediator;
         }
 
         [HttpPost("register")]
-
         public async Task<IActionResult> Register([FromBody] RegisterCommand command)
         {
             if (!ModelState.IsValid)
                 return BadRequest(Response<object>.BadRequest("Invalid input data"));
 
-            var response = await _mediator.Send(command);
-
-            return StatusCode((int)response.StatusCode, response);
-
+            try
+            {
+                var response = await _mediator.Send(command);
+                return StatusCode((int)response.StatusCode, response);
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("DbContext"))
+            {
+                return StatusCode(500, Response<object>.BadRequest("Database operation failed: " + ex.Message));
+            }
         }
 
         [HttpGet("confirm-email")]
         public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailCommand command)
         {
-            var response = await _mediator.Send(command);
-            return StatusCode((int)response.StatusCode, response);
+            try
+            {
+                var response = await _mediator.Send(command);
+                return StatusCode((int)response.StatusCode, response);
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("DbContext"))
+            {
+                return StatusCode(500, Response<object>.BadRequest("Database operation failed: " + ex.Message));
+            }
         }
     }
 }

@@ -28,10 +28,9 @@ namespace Sportify.Application.Features.ApplicationUser.Handler
             return await _applicationUserService.Register(applicationUser, request.Password);
         }
 
-        public Task<Response<string>> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
+        public async Task<Response<string>> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
         {
-          _applicationUserService.ConfirmEmail(request.UserId, request.Code);
-            return Task.FromResult(Response<string>.Success("Email confirmed successfully.", "Email confirmed successfully."));
+            return await _applicationUserService.ConfirmEmail(request.UserId, request.Code);
         }
     }
 }
