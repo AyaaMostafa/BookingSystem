@@ -1,6 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.Extensions.Hosting.Internal;
-using Sportify.Application.DTOs.ApplicationUser;
+﻿using Microsoft.AspNetCore.Identity;
 using Sportify.Application.Features.ApplicationUser.Models;
 using Sportify.Domain.Entities;
 using System;
@@ -13,25 +11,14 @@ namespace Sportify.Application.Mapping
 {
     public class ApplicationUserMapping
     {
-        public static ApplicationUser userMapper(RegisterCommand source)
+        public ApplicationUserMapping()
         {
-            return new ApplicationUser
+            Mapper.Register<RegisterCommand, ApplicationUser>(x=> new ApplicationUser
             {
-                Email = source.Email,
-                UserName = source.Username,
-                TenantId = source.TenantId,
-            };
-
-        }
-        public static ApplicationUserDto userDtoMapper(ApplicationUser source)
-        {
-            return new ApplicationUserDto
-            {
-                UserId = source.Id,
-                Email = source.Email,
-                UserName = source.UserName,
-                TenantId = source.TenantId,
-            };
+                UserName = x.Username,
+                Email = x.Email,
+                TenantId = x.TenantId
+            });
         }
     }
 }

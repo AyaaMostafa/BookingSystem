@@ -1,7 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Sportify.Domain.Entities;
 using Sportify.Domain.Interface;
 using Sportify.Domain.ServiceModels;
 using Sportify.Infrastructure.Data.Context;
@@ -29,6 +31,19 @@ namespace Sportify.Infrastructure
 
                 }
                 ));
+          
+            //services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            //{
+            //    //options.Password.RequireDigit = true;
+            //    //options.Password.RequireLowercase = true;
+            //    //options.Password.RequireUppercase = true;
+            //    //options.User.RequireUniqueEmail = true;
+            //    //options.Lockout.MaxFailedAccessAttempts = 5;
+            //    //options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            //    //options.Lockout.AllowedForNewUsers = true;
+            //})
+            //      .AddEntityFrameworkStores<ApplicationDbContext>()
+            //.AddDefaultTokenProviders();
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.Configure<EmailSettings>(configuration.GetSection("emailSettings"));
 

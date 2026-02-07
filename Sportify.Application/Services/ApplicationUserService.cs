@@ -89,7 +89,7 @@ namespace Sportify.Application.Services
                         Message = message
                     });
 
-                    var userDto = ApplicationUserMapping.userDtoMapper(applicationUser);
+                    var userDto = Mapping.Mapper.Map<ApplicationUser, ApplicationUserDto>(applicationUser);
                     return Response<ApplicationUserDto>.Success(userDto, "User registered successfully.");
                 }
                 else

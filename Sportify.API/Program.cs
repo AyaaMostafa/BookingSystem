@@ -1,10 +1,16 @@
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Sportify.API.Extensions;
 using Sportify.Application;
 using Sportify.Domain.Entities;
+using Sportify.Domain.ServiceModels;
 using Sportify.Infrastructure;
 using Sportify.Infrastructure.Data.Context;
+using System.Text;
 
 namespace Sportify.API
 {
@@ -18,11 +24,9 @@ namespace Sportify.API
 
             builder.Services.AddControllers();
             builder.Services.AddInfrastructure(builder.Configuration);
-            builder.Services.AddApplicationServices();
-
-
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddApplicationServices(builder.Configuration);
+            builder.Services.AddMappings();
+            // builder.Services.AddAPIService(builder.Configuration);
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
             .AddEntityFrameworkStores<ApplicationDbContext>()

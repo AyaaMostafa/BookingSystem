@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sportify.Application.IService;
+using Sportify.Application.Mapping;
 using Sportify.Application.Services;
 using Sportify.Application.Shared.Services;
+using Sportify.Domain.ServiceModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +21,7 @@ namespace Sportify.Application
     {
 
 
-        public static IServiceCollection AddApplicationServices(this IServiceCollection services) {
+        public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration) {
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly()));
             services.AddAutoMapper(Assembly.GetExecutingAssembly());
 
@@ -35,10 +38,16 @@ namespace Sportify.Application
 
 
             services.AddScoped<EmailService>();
+            services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
+            
 
             return services;
 
         }
-
+        public static void AddMappings(this IServiceCollection services)
+        {
+            new ApplicationUserMapping(); 
+        }
     }
 }

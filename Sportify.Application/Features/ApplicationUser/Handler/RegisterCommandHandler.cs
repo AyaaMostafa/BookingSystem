@@ -24,7 +24,7 @@ namespace Sportify.Application.Features.ApplicationUser.Handler
 
         public async Task<Response<ApplicationUserDto>> Handle(RegisterCommand request, CancellationToken cancellationToken)
         {
-           var applicationUser = ApplicationUserMapping.userMapper(request);
+           var applicationUser = Mapping.Mapper.Map<RegisterCommand, Domain.Entities.ApplicationUser>(request);
             return await _applicationUserService.Register(applicationUser, request.Password);
         }
 

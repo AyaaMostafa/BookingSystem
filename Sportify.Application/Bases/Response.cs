@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace Sportify.Application.Bases
 {
+    
     public class Response<T> where T : class
     {
         public HttpStatusCode StatusCode { get; set; } //indicates the status of the response
